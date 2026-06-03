@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>능률(김성곤) Lesson 4 · 학습앱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E8;
+    --card:#FFFDF8;
+    --ink:#221C15;
+    --ink-soft:#5B5246;
+    --ink-faint:#8C8170;
+    --accent:#C75B2C;
+    --accent-deep:#9E4419;
+    --accent-wash:#F4E3D6;
+    --safe:#2F7A66;
+    --safe-wash:#DDEBE5;
+    --line:#E4DACB;
+    --line-strong:#D2C5B0;
+    --shadow:0 1px 2px rgba(60,45,25,.05), 0 10px 30px -12px rgba(80,55,25,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Gowun Dodum","Noto Sans KR",sans-serif;
+    line-height:1.75;
+    font-size:16px;
+    background-image:radial-gradient(rgba(160,130,90,.05) 1px, transparent 1px);
+    background-size:22px 22px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .eng{font-family:"Fraunces",Georgia,serif;}
+  /* ---------- HEADER ---------- */
+  header{
+    padding:34px 20px 26px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FBF6EC 0%, var(--paper) 100%);
+    position:relative;
+    overflow:hidden;
+  }
+  header .kicker{
+    display:inline-block;
+    font-size:12px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;
+    border:1px solid var(--accent);border-radius:30px;
+    padding:5px 16px;margin-bottom:16px;
+  }
+  header h1{
+    font-family:"Fraunces",serif;font-weight:800;
+    font-size:clamp(28px,7vw,46px);line-height:1.1;
+    letter-spacing:-.01em;
+  }
+  header h1 .sub{display:block;font-size:clamp(15px,4vw,20px);color:var(--ink-soft);font-weight:500;font-style:italic;margin-top:8px;font-family:"Fraunces",serif;}
+  header .meta{margin-top:14px;color:var(--ink-faint);font-size:14px;}
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,241,232,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-strong);
+    padding:8px 0;
+  }
+  .nav-scroll{
+    display:flex;gap:6px;overflow-x:auto;padding:0 14px;
+    scrollbar-width:none;max-width:920px;margin:0 auto;
+  }
+  .nav-scroll::-webkit-scrollbar{display:none}
+  .nav-scroll button{
+    flex:0 0 auto;border:1px solid transparent;background:transparent;
+    color:var(--ink-soft);font-family:inherit;font-size:14.5px;font-weight:500;
+    padding:9px 15px;border-radius:30px;cursor:pointer;white-space:nowrap;
+    transition:all .18s ease;
+  }
+  .nav-scroll button:hover{background:var(--accent-wash);color:var(--accent-deep)}
+  .nav-scroll button.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px -4px rgba(199,91,44,.6)}
+  /* ---------- LAYOUT ---------- */
+  main{max-width:760px;margin:0 auto;padding:26px 18px 80px;}
+  .tab{display:none;animation:fade .4s ease}
+  .tab.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
+  .section-head h2{font-family:"Fraunces",serif;font-size:26px;font-weight:700}
+  .section-head .ko{color:var(--ink-faint);font-size:15px}
+  .lead{color:var(--ink-soft);margin-bottom:22px;font-size:15px}
+  /* ---------- CARD ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px;margin-bottom:18px;box-shadow:var(--shadow);
+  }
+  .card-title{
+    display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;
+    margin-bottom:4px;color:var(--ink);
+  }
+  .pill{
+    font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:20px;
+    background:var(--accent-wash);color:var(--accent-deep);
+  }
+  .pill.safe{background:var(--safe-wash);color:var(--safe)}
+  .card-sub{color:var(--ink-faint);font-size:13px;margin-bottom:14px}
+  /* ---------- DIALOGUE ---------- */
+  .toggle-row{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .toggle-btn{
+    background:var(--ink);color:#fff;border:none;font-family:inherit;font-size:13px;
+    padding:8px 16px;border-radius:30px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    transition:transform .15s;
+  }
+  .toggle-btn:active{transform:scale(.96)}
+  .line{padding:7px 0;border-bottom:1px dashed var(--line);}
+  .line:last-child{border-bottom:none}
+  .line .who{display:inline-block;min-width:30px;font-weight:700;color:var(--accent);font-family:"Fraunces",serif}
+  .line .en{font-family:"Fraunces",serif;font-size:16.5px}
+  .line .ko-t{display:none;color:var(--ink-soft);font-size:14px;margin-top:3px;padding-left:34px}
+  .show-ko .line .ko-t{display:block}
+  mark{background:var(--accent-wash);color:var(--accent-deep);padding:0 3px;border-radius:4px;font-weight:600;}
+  mark.g{background:var(--safe-wash);color:var(--safe)}
+  /* ---------- READING ---------- */
+  .para{margin-bottom:16px}
+  .para .en{font-family:"Fraunces",serif;font-size:17px;line-height:1.85}
+  .para .ko-t{display:none;color:var(--ink-soft);font-size:14.5px;margin-top:8px;padding:12px 14px;background:#FBF6EC;border-left:3px solid var(--line-strong);border-radius:0 8px 8px 0}
+  .show-ko .para .ko-t{display:block}
+  .pnum{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;align-items:center;justify-content:center;font-family:"Fraunces",serif;margin-right:8px;vertical-align:1px}
+  /* ---------- LEADER LIST ---------- */
+  .leaders{margin:6px 0 2px}
+  .ltype{border-left:4px solid var(--ldot,#999);padding:6px 0 6px 12px;margin:10px 0}
+  .ltype h4{font-family:"Fraunces",serif;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ltype h4 .role{color:var(--ink-faint);font-size:13px;font-style:italic;font-family:"Gowun Dodum",sans-serif}
+  .ltype ul{margin:5px 0 0;padding-left:18px;font-family:"Fraunces",serif;font-size:15px;color:var(--ink)}
+  .ltype ul li{margin:2px 0}
+  /* ---------- EXPRESSION / GRAMMAR ---------- */
+  .ex-eng{font-family:"Fraunces",serif;font-size:16px;color:var(--ink);margin:2px 0}
+  .ex-ko{color:var(--ink-faint);font-size:13.5px;margin-bottom:10px}
+  .gbox{background:#FBF6EC;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+  .gbox .label{font-weight:700;color:var(--accent-deep);font-size:14px;margin-bottom:6px}
+  .ex-list li{list-style:none;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .ex-list li:last-child{border:none}
+  .formula{display:inline-block;background:var(--ink);color:#fff;font-family:"Fraunces",serif;padding:4px 12px;border-radius:8px;font-size:15px;margin:4px 0}
+  table.usage{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  table.usage td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.usage td:first-child{font-weight:700;color:var(--safe);white-space:nowrap;width:74px}
+  /* ---------- SENTENCE ANALYSIS ---------- */
+  details.analysis{margin-top:14px;border-top:1px solid var(--line);}
+  details.analysis summary{list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--accent-deep);padding:11px 0 7px;display:flex;align-items:center;gap:7px;user-select:none}
+  details.analysis summary::-webkit-details-marker{display:none}
+  details.analysis summary::after{content:"▾";margin-left:auto;transition:transform .2s;color:var(--ink-faint);font-size:12px}
+  details.analysis[open] summary::after{transform:rotate(180deg)}
+  .ana-body{padding:2px 0 4px}
+  .ana-item{font-size:13.5px;color:var(--ink-soft);padding:8px 0;border-bottom:1px dashed var(--line);line-height:1.65}
+  .ana-item:last-child{border:none}
+  .ana-key{font-family:"Fraunces",serif;font-weight:700;color:var(--accent-deep)}
+  .ana-item.g .ana-key{color:var(--safe)}
+  /* ---------- FLASHCARDS ---------- */
+  .vocab-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+  .filter-btn{border:1px solid var(--line-strong);background:var(--card);color:var(--ink-soft);font-family:inherit;font-size:13px;padding:7px 14px;border-radius:30px;cursor:pointer}
+  .filter-btn.active{background:var(--safe);color:#fff;border-color:var(--safe)}
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .flip{perspective:900px;height:96px;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.flipped .flip-in{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:8px;border:1px solid var(--line)}
+  .flip-front{background:var(--card);font-family:"Fraunces",serif;font-size:16px;font-weight:600}
+  .flip-back{background:var(--ink);color:#fff;transform:rotateY(180deg);font-size:14.5px}
+  .flip-back small{display:block;color:#caa;font-family:"Fraunces",serif;font-size:11px;margin-top:4px}
+  .hint{font-size:13px;color:var(--ink-faint);margin-bottom:14px;text-align:center}
+  /* ---------- QUIZ ---------- */
+  .q{margin-bottom:14px}
+  .q .qnum{font-family:"Fraunces",serif;color:var(--accent);font-weight:700;margin-right:6px}
+  .q .qtext{font-size:15.5px;margin-bottom:10px}
+  .q .qtext .blank{font-family:"Fraunces",serif;border-bottom:2px solid var(--accent);padding:0 22px}
+  .q .qen{font-family:"Fraunces",serif}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{border:1px solid var(--line-strong);background:var(--card);border-radius:12px;padding:11px 14px;cursor:pointer;font-family:inherit;font-size:15px;text-align:left;transition:all .15s;display:flex;align-items:center;gap:10px}
+  .opt .mk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+  .opt .opt-en{font-family:"Fraunces",serif}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{background:var(--safe-wash);border-color:var(--safe)}
+  .opt.correct .mk{background:var(--safe);border-color:var(--safe)}
+  .opt.wrong{background:#FBE6E0;border-color:var(--accent)}
+  .opt.wrong .mk{background:var(--accent);border-color:var(--accent)}
+  .opt.disabled{pointer-events:none;opacity:.85}
+  .explain{display:none;margin-top:10px;padding:10px 14px;background:#FBF6EC;border-radius:10px;font-size:13.5px;color:var(--ink-soft);border-left:3px solid var(--safe)}
+  .explain.show{display:block}
+  .scorebar{position:sticky;bottom:0;background:rgba(34,28,21,.96);color:#fff;border-radius:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;margin-top:20px;backdrop-filter:blur(8px)}
+  .scorebar button{background:var(--accent);color:#fff;border:none;font-family:inherit;padding:8px 16px;border-radius:30px;cursor:pointer;font-size:14px}
+  .scorebar .num{font-family:"Fraunces",serif;font-size:20px;font-weight:700}
+  /* ---------- STUDY POINTS ---------- */
+  .goal{display:flex;gap:14px;margin-bottom:16px}
+  .goal .ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--accent-wash);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .goal .ic.safe{background:var(--safe-wash)}
+  .goal h3{font-size:16px;margin-bottom:3px}
+  .goal p{font-size:14px;color:var(--ink-soft)}
+  .goal .eg{font-family:"Fraunces",serif;color:var(--accent-deep);font-size:14.5px;margin-top:4px}
+  footer{text-align:center;padding:30px 20px;color:var(--ink-faint);font-size:13px;border-top:1px solid var(--line)}
+  .tip{background:var(--safe-wash);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--safe);margin-bottom:18px;border:1px solid #cfe0d8}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="kicker">중3 능률(김성곤) · Lesson 4</span>
+  <h1>My Roles in Society
+    <span class="sub">— 에듀케레 영수학원 —</span>
+  </h1>
+  <p class="meta">대화문 · 본문 · 단어 · 표현 · 문법 · 확인문제</p>
+</header>
+
+<nav>
+  <div class="nav-scroll" id="nav">
+    <button class="active" data-tab="goal">학습 목표</button>
+    <button data-tab="dialogue">대화문</button>
+    <button data-tab="reading">본문</button>
+    <button data-tab="grammar">표현·문법</button>
+    <button data-tab="vocab">단어장</button>
+    <button data-tab="quiz">확인문제</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ 학습 목표 ============ -->
+<section class="tab show" id="goal">
+  <div class="section-head"><h2>Study Points</h2><span class="ko">이번 단원 핵심 한눈에 보기</span></div>
+  <p class="lead">사회 속 나의 역할을 소재로 <b>고민·불만족 원인 묻기</b>와 <b>확실성 표현</b>을 배우고, 어법으로는 <b>명사절 접속사 if</b>와 <b>조동사가 포함된 수동태</b>를 학습합니다.</p>
+
+  <div class="card">
+    <div class="card-title"><span class="pill">FUNCTIONS</span> 의사소통 기능</div>
+    <div class="goal" style="margin-top:14px">
+      <div class="ic">💭</div>
+      <div>
+        <h3>고민·불만족의 원인 묻기</h3>
+        <p>상대방이 걱정·고민이 있어 보일 때</p>
+        <div class="eg">"What's the matter?"</div>
+        <p style="margin-top:2px">무슨 일이야?</p>
+      </div>
+    </div>
+    <div class="goal">
+      <div class="ic safe">✅</div>
+      <div>
+        <h3>확실성 정도 표현하기</h3>
+        <p>무언가에 대한 강한 확신을 나타낼 때</p>
+        <div class="eg" style="color:var(--safe)">"I have no doubt that you will take some wonderful pictures."</div>
+        <p style="margin-top:2px">나는 네가 멋진 사진들을 찍을 것을 확신해.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill safe">FORMS</span> 목표 어법</div>
+    <div class="goal" style="margin-top:14px">
+      <div class="ic">🔀</div>
+      <div>
+        <h3>명사절을 이끄는 접속사 if</h3>
+        <div class="eg">I started to wonder <mark>if</mark> these are the only qualities...</div>
+        <p>이것들이 유일한 자질들<b>인지</b> 궁금해지기 시작했다. (~인지 아닌지)</p>
+      </div>
+    </div>
+    <div class="goal">
+      <div class="ic safe">🔄</div>
+      <div>
+        <h3>조동사가 포함된 수동태</h3>
+        <div class="eg" style="color:var(--safe)">I don't think a person like me <mark class="g">can be called</mark> a leader.</div>
+        <p>나 같은 사람이 리더라고 불릴 수 있다고 생각하지 않는다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">💡 각 탭의 <b>한글 보기</b> 버튼으로 해석을 켜고 끌 수 있어요. 대화문·본문 아래의 <b>문장분석</b>을 펼쳐 구문을 확인하고, 단어장과 확인문제로 점검하세요.</div>
+</section>
+
+<!-- ============ 대화문 ============ -->
+<section class="tab" id="dialogue">
+  <div class="section-head"><h2>Dialogues</h2><span class="ko">대화문 원본 + 해석 + 문장분석</span></div>
+  <p class="lead">노란색은 <mark>고민 원인 묻기</mark>, 초록색은 <mark class="g">확실성 표현</mark>입니다.</p>
+  <div class="toggle-row"><button class="toggle-btn" data-scope="dialogue">한글 보기 ON / OFF</button></div>
+  <div id="dialogue-wrap">
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 1 — A</div>
+    <div class="card-sub">할머니 식사 vs 친구 생일 파티</div>
+    <div class="line"><span class="who">G</span><span class="en">Mom, we've got a problem.</span><div class="ko-t">엄마, 우리에게 문제가 생겼어요.</div></div>
+    <div class="line"><span class="who">W</span><span class="en"><mark>What's the matter?</mark></span><div class="ko-t">무슨 일이니?</div></div>
+    <div class="line"><span class="who">G</span><span class="en">We're going to have dinner with Grandma this Saturday, right? But I just realized that Sujin's birthday party is on Saturday evening. She's my best friend. What should I do?</span><div class="ko-t">이번 주 토요일에 할머니와 저녁 식사를 하기로 했잖아요, 그렇죠? 그런데 수진이의 생일 파티가 토요일 저녁이라는 것을 방금 깨달았어요. 수진이는 저와 가장 친한 친구예요. 저 어떻게 해야 하죠?</div></div>
+    <div class="line"><span class="who">W</span><span class="en">That sounds like a difficult decision. Let's talk about it with your dad.</span><div class="ko-t">결정하기 힘든 문제인 것 같구나. 네 아빠와 함께 이야기해 보자.</div></div>
+    <div class="line"><span class="who">G</span><span class="en">Okay, Mom. I'd love to see Grandma, but I don't want to miss my best friend's birthday party.</span><div class="ko-t">네, 엄마. 할머니가 정말 뵙고 싶지만, 가장 친한 친구의 생일 파티에 빠지고 싶지는 않아요.</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item g"><span class="ana-key">What's the matter?</span> — 고민·불만족의 원인을 물을 때. '무슨 일이니?'</div>
+      <div class="ana-item"><span class="ana-key">realized that ~</span> — realized의 목적어절을 이끄는 접속사 that(생략 가능).</div>
+      <div class="ana-item"><span class="ana-key">What should I do?</span> — 조언을 구하는 표현(= What do you advise me to do?).</div>
+      <div class="ana-item"><span class="ana-key">sound like + 명사</span> — ~처럼 들리다(뒤에 명사 a difficult decision).</div>
+      <div class="ana-item"><span class="ana-key">I'd love to + 동사원형</span> — ~하고 싶다(= I want to). I'd = I would.</div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 1 — B</div>
+    <div class="card-sub">친구들 사이에 끼인 고민</div>
+    <div class="line"><span class="who">M</span><span class="en">Junsu, are you okay? <mark>What's the matter?</mark></span><div class="ko-t">준수야, 괜찮니? 무슨 일이야?</div></div>
+    <div class="line"><span class="who">B</span><span class="en">Hello, Mr. Smith. I have a problem.</span><div class="ko-t">안녕하세요, Smith 선생님. 저에게 문제가 생겼어요.</div></div>
+    <div class="line"><span class="who">M</span><span class="en">What happened?</span><div class="ko-t">무슨 일인데?</div></div>
+    <div class="line"><span class="who">B</span><span class="en">You know Jaewoo, Yunho, and I are best friends, right? They had a fight, and now I'm stuck in the middle. I don't know what to do.</span><div class="ko-t">재우와 윤호, 그리고 제가 서로 가장 친한 사이라는 걸 아시죠, 그렇죠? 그들이 싸웠고, 저는 이제 중간에 끼어버린 상태예요. 뭘 해야 할지 모르겠어요.</div></div>
+    <div class="line"><span class="who">M</span><span class="en">That sounds hard. Do you know why they had a fight?</span><div class="ko-t">힘들겠구나. 그들이 왜 싸웠는지는 아니?</div></div>
+    <div class="line"><span class="who">B</span><span class="en">Yes, but it doesn't sound like a big deal to me. I guess they had some kind of misunderstanding.</span><div class="ko-t">네, 하지만 제가 듣기로는 그다지 대단한 일도 아닌 것 같아요. 아무래도 그 둘 사이에 어떤 오해가 생긴 것 같아요.</div></div>
+    <div class="line"><span class="who">M</span><span class="en">Why don't you all meet together and talk about it? I think they'll listen to you.</span><div class="ko-t">너희 모두 다 같이 만나서 그것에 대해 이야기해 보는 게 어떠니? 그들이 네 말은 들을 것 같구나.</div></div>
+    <div class="line"><span class="who">B</span><span class="en">That's a good idea. They're both good friends of mine. I can't take sides.</span><div class="ko-t">그거 좋은 생각이네요. 두 명 모두 저에게는 좋은 친구들이에요. 저는 누구의 편도 들 수 없어요.</div></div>
+    <div class="line"><span class="who">M</span><span class="en">I understand. I hope everything works out.</span><div class="ko-t">이해한단다. 모두 잘 해결되기를 바란다.</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item g"><span class="ana-key">What's the matter? / What happened?</span> — 둘 다 무슨 일인지 묻는 표현.</div>
+      <div class="ana-item"><span class="ana-key">stuck in the middle</span> — 중간에 끼인.</div>
+      <div class="ana-item"><span class="ana-key">what to do</span> — 「의문사+to부정사」 = 무엇을 해야 할지.</div>
+      <div class="ana-item"><span class="ana-key">sound + 형용사 / sound like + 명사</span> — sound hard(형용사), sound like a big deal(명사).</div>
+      <div class="ana-item"><span class="ana-key">why they had a fight</span> — 간접의문문(why 의문사 / they 주어 / had 동사).</div>
+      <div class="ana-item"><span class="ana-key">Why don't you ~?</span> — 제안(= How/What about + -ing?). meet와 talk가 병렬.</div>
+      <div class="ana-item"><span class="ana-key">take sides</span> — 편을 들다. everything + 단수동사(works); work out = 잘 풀리다.</div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 1 — C</div>
+    <div class="card-sub">할 일이 너무 많은 수요일</div>
+    <div class="line"><span class="who">B</span><span class="en">Hey, Mandy. <mark>What's the matter?</mark></span><div class="ko-t">안녕, Mandy. 무슨 일이야?</div></div>
+    <div class="line"><span class="who">G</span><span class="en">I don't know what to do, Nick. My brother asked me to help him with his homework this Wednesday, but I told him I can't. I have so many things to do that day.</span><div class="ko-t">어떻게 해야 할지 모르겠어, Nick. 내 동생이 이번 주 수요일에 숙제를 도와달라고 부탁했는데, 도와줄 수 없다고 했어. 나는 그날 해야 할 일이 너무 많아.</div></div>
+    <div class="line"><span class="who">B</span><span class="en">What do you have to do this Wednesday?</span><div class="ko-t">이번 주 수요일에 무엇을 해야 하는데?</div></div>
+    <div class="line"><span class="who">G</span><span class="en">I need to go to the library to return some books. Then I have to meet you to work on our presentation. After that, I have to prepare for an exam at night.</span><div class="ko-t">책을 반납하러 도서관에 가야 해. 그런 다음 우리의 발표 준비를 위해 너를 만나야 하고, 그다음 밤에는 시험 준비를 해야 해.</div></div>
+    <div class="line"><span class="who">B</span><span class="en">Oh, you do have a lot to do.</span><div class="ko-t">아, 너 정말로 할 일이 많구나.</div></div>
+    <div class="line"><span class="who">G</span><span class="en">Yes. But my brother seemed let down, so I feel bad.</span><div class="ko-t">응. 하지만 내 동생이 실망한 것처럼 보여서, 기분이 좋지 않아.</div></div>
+    <div class="line"><span class="who">B</span><span class="en">Well, then how about meeting on Thursday instead for our presentation? Then you can do everything and also help your brother on Wednesday.</span><div class="ko-t">음, 그럼 우리 발표를 위해 목요일에 대신 만나는 건 어때? 그러면 너는 수요일에 모든 일을 하고 네 동생도 도와줄 수 있어.</div></div>
+    <div class="line"><span class="who">G</span><span class="en">That would help me out so much! Thanks for understanding, Nick!</span><div class="ko-t">그러면 내게 정말 큰 도움이 될 거야! 이해해 줘서 고마워, Nick!</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">what to do</span> — 「의문사+to부정사」 = 무엇을 해야 할지.</div>
+      <div class="ana-item"><span class="ana-key">asked me to help</span> — 「ask+목적어+to부정사」 = ~에게 …할 것을 부탁하다. help A with B.</div>
+      <div class="ana-item"><span class="ana-key">things to do / a lot to do</span> — to부정사의 형용사적 용법(앞 명사 수식).</div>
+      <div class="ana-item"><span class="ana-key">to return / to work on</span> — to부정사 부사적 용법(목적). work on = ~에 노력을 들이다.</div>
+      <div class="ana-item"><span class="ana-key">seemed let down</span> — 「seem+형용사」 = ~인 것처럼 보이다.</div>
+      <div class="ana-item"><span class="ana-key">how about meeting</span> — How/What about + -ing? = ~하는 게 어때?</div>
+      <div class="ana-item"><span class="ana-key">can do ~ and (can) help ~</span> — 조동사 can에 이어지는 동사원형의 병렬. would = 추측. help out = 도와주다.</div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 2 — A</div>
+    <div class="card-sub">운동회 사진 촬영</div>
+    <div class="line"><span class="who">G</span><span class="en">Sports Day is coming. How do you want to help out?</span><div class="ko-t">운동회가 다가오고 있어. 너는 어떻게 돕고 싶니?</div></div>
+    <div class="line"><span class="who">B</span><span class="en">I want to take photos for Sports Day.</span><div class="ko-t">나는 운동회 사진을 찍고 싶어.</div></div>
+    <div class="line"><span class="who">G</span><span class="en">That's great. You are really good at taking photos. <mark class="g">I have no doubt that</mark> you will take some wonderful pictures.</span><div class="ko-t">그거 좋다. 너는 정말 사진을 잘 찍잖아. 나는 네가 멋진 사진들을 찍을 것을 확신해.</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">help out</span> — 도와주다. be good at + -ing = ~을 잘하다.</div>
+      <div class="ana-item g"><span class="ana-key">I have no doubt that ~</span> — 확실성 표현. '나는 ~라고 확신한다'. that 뒤에 「주어+동사」 절.</div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 2 — B</div>
+    <div class="card-sub">Send Our Stories 프로젝트 역할 분담</div>
+    <div class="line"><span class="who">B</span><span class="en">In the Send Our Stories project, we are going to make a picture book for children in other countries. We've divided everyone into three groups. Each group will be responsible for a different task. Group A will translate a Korean story into English. Group B will make drawings for the book and edit it. After copies of the book are printed, Group C will be in charge of sending them to the children. It won't be easy, but <mark class="g">I have no doubt that</mark> the children who receive these books will really enjoy them.</span><div class="ko-t">Send Our Stories 프로젝트에서 우리는 외국에 사는 아이들을 위한 그림책을 만들 예정입니다. 우리는 모두를 세 그룹으로 나누었습니다. 각 그룹은 서로 다른 작업을 담당할 것입니다. A 그룹은 한국어 이야기를 영어로 번역할 것입니다. B 그룹은 책의 그림을 그리고 책 편집을 할 것입니다. 책들이 인쇄되면, C 그룹은 이 책들을 아이들에게 보내는 일을 맡게 될 것입니다. 쉽지는 않겠지만, 저는 이 책을 받는 아이들이 이 책을 정말 좋아할 것이라고 확신합니다.</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">We've divided ~ into three groups</span> — 현재완료(결과, 현재 나뉜 상태). divide A into B = A를 B로 나누다.</div>
+      <div class="ana-item"><span class="ana-key">be responsible for ~</span> — ~을 담당하다/책임지다.</div>
+      <div class="ana-item"><span class="ana-key">make ~ and edit ~</span> — 조동사 will에 이어지는 동사원형의 병렬.</div>
+      <div class="ana-item"><span class="ana-key">After copies ... are printed</span> — 시간 부사절은 미래를 현재시제(are printed)로. are printed는 수동태.</div>
+      <div class="ana-item"><span class="ana-key">be in charge of sending</span> — ~을 담당하다. of(전치사) 뒤 동명사. send A to B.</div>
+      <div class="ana-item g"><span class="ana-key">I have no doubt that ~</span> — 확실성 표현.</div>
+      <div class="ana-item"><span class="ana-key">the children who receive these books</span> — 주격 관계대명사 who(선행사가 복수라 동사 receive). them = these books.</div>
+    </div></details>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Listen &amp; Talk 2 — C</div>
+    <div class="card-sub">박물관 견학 역할 점검</div>
+    <div class="line"><span class="who">B</span><span class="en">I'm so excited about our museum field trip.</span><div class="ko-t">우리의 박물관 견학이 정말 기대돼.</div></div>
+    <div class="line"><span class="who">G1</span><span class="en">Me too. Let's check our tasks. Yen, what are you in charge of?</span><div class="ko-t">나도 그래. 각자 맡은 일을 확인해 보자. Yen, 너는 무엇을 담당하지?</div></div>
+    <div class="line"><span class="who">G2</span><span class="en">I'm in charge of taking pictures.</span><div class="ko-t">나는 사진 촬영 담당이야.</div></div>
+    <div class="line"><span class="who">G1</span><span class="en">Okay. Sejin, are you going to do some research on the museum?</span><div class="ko-t">그래. 세진아, 너는 박물관에 관한 조사를 할 거지?</div></div>
+    <div class="line"><span class="who">B</span><span class="en">Yes, I am. Are you going to write our field trip report, Emma?</span><div class="ko-t">응, 맞아. 너는 견학 보고서를 작성할 거지, Emma?</div></div>
+    <div class="line"><span class="who">G1</span><span class="en">That's right. I think we're ready.</span><div class="ko-t">맞아. 이제 우리는 준비가 된 것 같아.</div></div>
+    <div class="line"><span class="who">G2</span><span class="en">Good. <mark class="g">I have no doubt that</mark> our project will turn out well.</span><div class="ko-t">좋아. 우리 프로젝트가 잘될 거라는 데 의심의 여지가 없어.</div></div>
+    <details class="analysis"><summary>📝 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">be in charge of taking pictures</span> — ~을 담당하다. of 뒤 동명사. take a picture = 사진을 찍다.</div>
+      <div class="ana-item"><span class="ana-key">research on ~</span> — 전치사 on = ~에 관하여(= about).</div>
+      <div class="ana-item g"><span class="ana-key">I have no doubt that ~</span> — 확실성 표현. that 뒤 절.</div>
+      <div class="ana-item"><span class="ana-key">turn out well</span> — turn out + 형용사/부사 = ~되다('잘되다').</div>
+    </div></details>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 본문 ============ -->
+<section class="tab" id="reading">
+  <div class="section-head"><h2>We Are All Leaders</h2><span class="ko">본문 원본 + 해석 + 문장분석</span></div>
+  <p class="lead">노란색은 <mark>목표 어법(if 명사절·조동사 수동태)</mark>, 초록색은 <mark class="g">확실성 표현</mark> 등 핵심입니다.</p>
+  <div class="toggle-row"><button class="toggle-btn" data-scope="reading">한글 보기 ON / OFF</button></div>
+  <div id="reading-wrap">
+
+  <div class="card">
+    <div class="para"><span class="pnum">1</span><span class="en"><b>Brian:</b> The election is coming up. Why don't you run for class representative, Yumi?<br><b>Yumi:</b> No way. I'm not the right person for that position. I've never thought about running.<br><b>Brian:</b> Why not?<br><b>Yumi:</b> Come on, Brian. Leaders have special qualities. I don't think a person like me <mark>can be called</mark> a leader.</span>
+    <div class="ko-t"><b>Brian:</b> 선거가 다가오고 있어. 반 대표에 입후보하는 게 어때, 유미야?<br><b>유미:</b> 말도 안 돼. 나는 그 자리에 적절한 사람이 아니야. 나는 입후보하는 것에 대해 생각해 본 적이 없어.<br><b>Brian:</b> 왜?<br><b>유미:</b> 이봐, Brian. 리더들은 특별한 자질을 갖추고 있어. 난 나 같은 사람이 리더라고 불릴 수 있다고 생각하지 않아.</div></div>
+    <details class="analysis"><summary>📝 1단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">come up</span> — 다가오다. Why don't you ~? = 제안. run = (선거에) 입후보하다.</div>
+      <div class="ana-item"><span class="ana-key">No way.</span> — 절대 안 돼, 싫어.</div>
+      <div class="ana-item"><span class="ana-key">I've never thought about running</span> — 현재완료(경험). never와 함께. about(전치사) 뒤 동명사 running.</div>
+      <div class="ana-item"><span class="ana-key">I don't think (that) ~</span> — think 뒤 목적어절 접속사 that 생략. like = ~와 같은.</div>
+      <div class="ana-item"><span class="ana-key">can be called</span> — 목표 어법: 조동사 can + 수동태(be+p.p.) = 불릴 수 있다.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">2</span><span class="en"><b>Brian:</b> What do you mean? I think you have very good leadership qualities. You're really friendly and outgoing. You also help people get along. <mark class="g">I have no doubt that</mark> you <mark>will be elected</mark> if you run.</span>
+    <div class="ko-t"><b>Brian:</b> 무슨 말이야? 내 생각에 너는 매우 좋은 지도력 자질을 갖추고 있어. 너는 정말 친절하고 외향적이잖아. 또 너는 사람들이 어울리도록 도와주기도 해. 만약 네가 입후보한다면 당선될 거라고 믿어 의심치 않아.</div></div>
+    <details class="analysis"><summary>📝 2단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">I think (that) ~</span> — think 뒤 접속사 that 생략.</div>
+      <div class="ana-item"><span class="ana-key">help people get along</span> — 「help+목적어+동사원형(또는 to부정사)」. get along = 잘 지내다.</div>
+      <div class="ana-item g"><span class="ana-key">I have no doubt that ~</span> — 확실성 표현.</div>
+      <div class="ana-item"><span class="ana-key">will be elected</span> — 목표 어법: 조동사 will + 수동태 = 당선될 것이다.</div>
+      <div class="ana-item"><span class="ana-key">if you run</span> — 조건 부사절. 현재시제(run)가 미래를 대신(will run ✗).</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">3</span><span class="en">Brian told me this afternoon that I have good leadership qualities. No one has ever told me that before. Why does he think so? Maybe he was just trying to be nice.</span>
+    <div class="ko-t">Brian은 오늘 오후에 내게 내가 좋은 지도력 자질을 갖추고 있다고 말했다. 이전에는 아무도 내게 그런 말을 한 적이 없다. 왜 그는 그렇게 생각할까? 어쩌면 그는 그저 친절하려고 했던 걸지도 모른다.</div></div>
+    <details class="analysis"><summary>📝 3단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">told me that ~</span> — 「tell+목적어+that절」. 일반적 사실이라 that절은 현재시제(have).</div>
+      <div class="ana-item"><span class="ana-key">No one has ever told me</span> — 현재완료(경험). No one은 단수 취급(has). 여기서 that은 지시대명사.</div>
+      <div class="ana-item"><span class="ana-key">think so</span> — 부사 so = 그렇게(앞 내용 대신).</div>
+      <div class="ana-item"><span class="ana-key">trying to be nice</span> — try + to부정사 = ~하려고 노력하다.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">4</span><span class="en">When he said that to me, however, I started to think. Can I really become a leader? I don't know. I think leaders should have a vision, clear goals, and the ability to motivate others. I don't have any of those things.</span>
+    <div class="ko-t">그러나 그가 내게 그렇게 말했을 때, 나는 생각하기 시작했다. 내가 정말 리더가 될 수 있을까? 나는 모르겠다. 나는 리더가 비전, 명확한 목표, 그리고 다른 사람들에게 동기를 부여하는 능력을 가지고 있어야 한다고 생각한다. 나는 그러한 것들 중 어느 것도 가지고 있지 않다.</div></div>
+    <details class="analysis"><summary>📝 4단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">When he said ~</span> — 접속사 When(시간) = ~할 때.</div>
+      <div class="ana-item"><span class="ana-key">started to think</span> — start는 to부정사·동명사 모두 가능(= started thinking).</div>
+      <div class="ana-item"><span class="ana-key">I think (that) ~</span> — think 뒤 that 생략.</div>
+      <div class="ana-item"><span class="ana-key">the ability to motivate others</span> — to부정사의 형용사적 용법(명사 ability 수식).</div>
+      <div class="ana-item"><span class="ana-key">those things</span> — = a vision, clear goals, the ability to motivate others.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">5</span><span class="en">Then I suddenly started to wonder <mark>if</mark> these are the only qualities that make a good leader. Maybe I'm wrong. Maybe there are other leadership qualities. So I decided to do some research online.</span>
+    <div class="ko-t">그때 나는 갑자기 이것들이 좋은 리더를 만드는 유일한 자질들인지 궁금해지기 시작했다. 어쩌면 내가 틀린지도 모른다. 어쩌면 다른 지도력 자질들이 있는지도 모른다. 그래서 나는 온라인으로 조사를 좀 해 보기로 결심했다.</div></div>
+    <details class="analysis"><summary>📝 5단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">started to wonder</span> — start + to부정사/동명사.</div>
+      <div class="ana-item"><span class="ana-key">if these are the only qualities</span> — 목표 어법: 명사절 접속사 if = ~인지 아닌지(= whether). wonder의 목적어.</div>
+      <div class="ana-item"><span class="ana-key">qualities that make</span> — 주격 관계대명사 that(선행사 복수라 동사 make).</div>
+      <div class="ana-item"><span class="ana-key">there are other ~ qualities</span> — there are + 복수명사.</div>
+      <div class="ana-item"><span class="ana-key">decided to do</span> — decide + to부정사(to만 취함). do research = 조사를 하다.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">6</span><span class="en">Here's what I found!</span>
+      <div class="leaders">
+        <div class="ltype" style="--ldot:#2F7A66"><h4>● GREEN LEADERS <span class="role">"Team Builders" · 팀 조직자</span></h4>
+          <ul><li>Ensure that the team feels valued</li><li>Create a positive environment</li><li>Are friendly and easy to talk to</li></ul></div>
+        <div class="ltype" style="--ldot:#C0392B"><h4>● RED LEADERS <span class="role">"Logical Analysts" · 논리적 분석가</span></h4>
+          <ul><li>Have good reasoning skills</li><li>Analyze problems and situations</li><li>Think of the most effective ways to achieve the team's goals</li></ul></div>
+        <div class="ltype" style="--ldot:#7D5BA6"><h4>● PURPLE LEADERS <span class="role">"Hands-Off Managers" · 방임적 관리자</span></h4>
+          <ul><li>Allow others to work on their own</li><li>Do not try to control people</li><li>Give advice only when it is needed</li></ul></div>
+      </div>
+    <div class="ko-t">여기에 내가 찾은 것이 있다!<br><b>녹색 리더 '팀 조직자'</b> — 반드시 팀이 존중받고 있다고 느끼게 한다 / 긍정적인 환경을 조성한다 / 친절하고 대화하기 쉽다<br><b>빨간색 리더 '논리적 분석가'</b> — 훌륭한 추론 기술을 갖고 있다 / 문제와 상황을 분석한다 / 팀의 목표를 성취하는 가장 효과적인 방법들을 생각한다<br><b>보라색 리더 '방임적 관리자'</b> — 다른 사람들이 스스로 일하도록 해 준다 / 사람들을 통제하려고 하지 않는다 / 필요할 때만 조언한다</div></div>
+    <details class="analysis"><summary>📝 6단락 문장분석 (Green·Red·Purple)</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">what I found</span> — 선행사를 포함하는 관계대명사 what = ~하는 것('내가 찾은 것').</div>
+      <div class="ana-item"><span class="ana-key">Ensure that ~</span> — ensure의 목적어절 접속사 that(생략 가능). feel + 형용사(feels valued) = ~하게 느끼다.</div>
+      <div class="ana-item"><span class="ana-key">easy to talk to</span> — to부정사의 부사적 용법(형용사 easy 수식).</div>
+      <div class="ana-item"><span class="ana-key">ways to achieve</span> — to부정사의 형용사적 용법(명사 ways 수식).</div>
+      <div class="ana-item"><span class="ana-key">Allow others to work</span> — 「allow+목적어+to부정사」. on one's own = 혼자서.</div>
+      <div class="ana-item"><span class="ana-key">when it is needed</span> — 접속사 when. it = advice, is needed는 수동태.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">7</span>
+      <div class="leaders">
+        <div class="ltype" style="--ldot:#D98324"><h4>● ORANGE LEADERS <span class="role">"Strict Directors" · 엄격한 감독관</span></h4>
+          <ul><li>Make everyone's role clear</li><li>Make sure everything is finished on time</li><li>Ensure each step is done properly</li></ul></div>
+        <div class="ltype" style="--ldot:#C9A227"><h4>● YELLOW LEADERS <span class="role">"Quiet Supporters" · 조용한 지지자</span></h4>
+          <ul><li>Lead by example</li><li>Let the team members shine instead</li><li>Meet the team members' needs</li></ul></div>
+        <div class="ltype" style="--ldot:#2E6FB0"><h4>● BLUE LEADERS <span class="role">"Creative Thinkers" · 창조적 사상가</span></h4>
+          <ul><li>Approach problems in new ways</li><li>Come up with fresh ideas</li><li>Deal with tasks differently from others</li></ul></div>
+      </div>
+    <div class="ko-t"><b>주황색 리더 '엄격한 감독관'</b> — 모두의 역할을 분명하게 해 준다 / 반드시 모든 일이 제때 끝나도록 한다 / 각 단계가 반드시 적절히 이행되도록 한다<br><b>노란색 리더 '조용한 지지자'</b> — 솔선수범한다 / 팀원들이 대신 빛나도록 해 준다 / 팀원들의 요구 사항을 충족한다<br><b>파란색 리더 '창조적 사상가'</b> — 새로운 방식으로 문제에 접근한다 / 신선한 아이디어를 떠올린다 / 다른 사람들과 다르게 일을 처리한다</div></div>
+    <details class="analysis"><summary>📝 7단락 문장분석 (Orange·Yellow·Blue)</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">Make everyone's role clear</span> — 「make+목적어+형용사」 = ~을 …한 상태로 만들다.</div>
+      <div class="ana-item"><span class="ana-key">Make sure (that) everything is finished</span> — 반드시 ~하도록 한다. everything + 단수동사(is). on time = 제때에.</div>
+      <div class="ana-item"><span class="ana-key">Ensure (that) each step is done</span> — that 생략. is done은 수동태.</div>
+      <div class="ana-item"><span class="ana-key">Lead by example</span> — 솔선수범하다.</div>
+      <div class="ana-item"><span class="ana-key">Let the team members shine</span> — 사역동사 let + 목적어 + 동사원형.</div>
+      <div class="ana-item"><span class="ana-key">Come up with / Deal with</span> — 떠올리다 / 처리하다.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">8</span><span class="en">I was surprised that there are actually many different leadership styles, but soon I realized the reason. We belong to many different groups, and many different situations can come up in our lives. They all call for different leadership styles. Each group's unique situation determines the best leadership style. "I am a part of many different groups, and I have different responsibilities in each group."</span>
+    <div class="ko-t">나는 실제로 서로 다른 여러 가지 지도력 유형들이 있다는 사실에 놀랐지만, 곧 그 이유를 깨달았다. 우리는 여러 다른 집단에 속해 있고, 우리 인생에서는 서로 다른 많은 상황들이 발생할 수 있다. 그것들은 모두 서로 다른 지도력 유형들을 필요로 한다. 각 집단의 독특한 상황이 최적의 지도력 유형을 결정한다. "나는 서로 다른 여러 집단의 일부이고, 각 집단에서 각각 다른 책임을 맡고 있어."</div></div>
+    <details class="analysis"><summary>📝 8단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">I was surprised that ~</span> — be surprised that + S V = ~에 놀라다.</div>
+      <div class="ana-item"><span class="ana-key">there are ~ styles</span> — there are + 복수명사.</div>
+      <div class="ana-item"><span class="ana-key">belong to / come up / call for</span> — ~에 속하다 / 발생하다 / ~을 필요로 하다.</div>
+      <div class="ana-item"><span class="ana-key">Each group's ... determines</span> — each + 단수명사 + 단수동사(determines).</div>
+      <div class="ana-item"><span class="ana-key">the best leadership style</span> — 형용사 good의 최상급 the best. many + 셀 수 있는 명사.</div>
+    </div></details>
+
+    <div class="para"><span class="pnum">9</span><span class="en">After reading everything, I became more confident. I discovered that I have some of the qualities of a "green leader." If my classmates think a green leader would make our class better, they might pick me to be class representative! Okay, let's try it!</span>
+    <div class="ko-t">모든 것을 읽고 나서, 나는 더 자신감이 생겼다. 나는 내가 '녹색 리더'의 자질들 중 일부를 가지고 있다는 것을 알게 되었다. 만약 나의 반 친구들이 녹색 리더가 우리 반을 더 좋게 만들 거라고 생각한다면, 그들은 반 대표로 나를 뽑을지도 모른다! 좋아, 시도해 보자!</div></div>
+    <details class="analysis"><summary>📝 9단락 문장분석</summary><div class="ana-body">
+      <div class="ana-item"><span class="ana-key">After reading everything</span> — 전치사 After + 동명사(= After I read everything).</div>
+      <div class="ana-item"><span class="ana-key">discovered that ~ / think (that) ~</span> — 목적어절 접속사 that(생략 가능).</div>
+      <div class="ana-item"><span class="ana-key">If my classmates think ~</span> — 조건의 접속사 If(만약 ~한다면).</div>
+      <div class="ana-item"><span class="ana-key">would / might</span> — 미래에 대한 약한 추측·가능성('~일지 모른다').</div>
+      <div class="ana-item"><span class="ana-key">make our class better</span> — 「make+목적어+형용사(better)」.</div>
+      <div class="ana-item"><span class="ana-key">pick me to be ~</span> — 「pick+목적어+to부정사」 = ~가 …하도록 뽑다.</div>
+    </div></details>
+  </div>
+
+  </div>
+</section>
+
+<!-- ============ 표현·문법 ============ -->
+<section class="tab" id="grammar">
+  <div class="section-head"><h2>Expressions &amp; Grammar</h2><span class="ko">표현법 + 핵심 문법</span></div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill">표현 1</span> 고민·불만족의 원인 묻기</div>
+    <div class="card-sub">상대가 걱정·고민이 있어 보일 때</div>
+    <p class="ex-eng" style="font-size:18px"><b>What's the matter?</b></p>
+    <p class="ex-ko">무슨 일이야? / 무슨 일이니?</p>
+    <div class="gbox">
+      <div class="label">바꿔 쓸 수 있는 표현</div>
+      <ul class="ex-list">
+        <li><span class="ex-eng">What's wrong? / What's the problem?</span></li>
+        <li><span class="ex-eng">What happened? / Is there anything wrong?</span></li>
+        <li><span class="ex-eng">Why the long face? / Why are you so sad?</span></li>
+        <li><span class="ex-eng">Is there something bothering you?</span> <span class="ex-ko">뭔가 마음에 걸리는 일이 있니?</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill safe">표현 2</span> 확실성 정도 표현하기</div>
+    <div class="card-sub">강한 확신을 나타낼 때</div>
+    <p class="ex-eng" style="font-size:18px"><b>I have no doubt that</b> ~.</p>
+    <p class="ex-ko">나는 ~라고 확신한다 / ~에 의심의 여지가 없다. (that 뒤에 주어+동사 절, that 생략 가능)</p>
+    <div class="gbox">
+      <div class="label">바꿔 쓸 수 있는 표현</div>
+      <ul class="ex-list">
+        <li><span class="ex-eng">I'm sure that ~. / I'm certain that ~.</span></li>
+        <li><span class="ex-eng">I'm confident that ~. / I bet that ~.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill">문법 A</span> 명사절을 이끄는 접속사 if</div>
+    <div class="card-sub">'~인지 아닌지' (= whether)</div>
+    <p style="font-size:14.5px;color:var(--ink-soft)">if가 명사절로 쓰이면 <b>'~인지 아닌지'</b>의 뜻이며 <b>「if+주어+동사」</b> 어순. 주로 동사의 <b>목적어</b> 자리에 오고 <b>whether</b>로 바꿔 쓸 수 있습니다.</p>
+    <div class="gbox">
+      <p class="ex-eng">I started to wonder <b>if</b> these are the only qualities.</p>
+      <p class="ex-ko">이것들이 유일한 자질들인지 궁금해지기 시작했다.</p>
+      <p class="ex-eng" style="margin-top:8px">We don't know <b>if</b>[<b>whether</b>] it will rain tomorrow.</p>
+      <p class="ex-ko">우리는 내일 비가 올지 안 올지 모른다.</p>
+    </div>
+    <div class="tip" style="margin:8px 0 0">⚠️ <b>조건의 if</b>(~라면)와 구별! 조건 부사절에서는 미래를 현재시제로: <span class="eng">We will go swimming if the weather <b>is</b> nice.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill safe">문법 B</span> 조동사가 포함된 수동태</div>
+    <div class="card-sub">조동사 + be + 과거분사(p.p.)</div>
+    <p style="font-size:14.5px;color:var(--ink-soft)">조동사 뒤에는 동사원형을 써야 하므로 be동사는 <b>원형 be</b>를 씁니다.</p>
+    <table class="usage">
+      <tr><td>can</td><td><b>can be p.p.</b> ~되어질 수 있다 — It can't be delayed.</td></tr>
+      <tr><td>may/might</td><td><b>may be p.p.</b> ~될지도 모른다 — He may be fired.</td></tr>
+      <tr><td>should</td><td><b>should be p.p.</b> ~되어져야 한다 — You should be elected.</td></tr>
+      <tr><td>will</td><td><b>will be p.p.</b> ~될 것이다 — The apples will be picked in fall.</td></tr>
+    </table>
+    <div class="gbox" style="margin-top:12px">
+      <div class="label">본문 예문</div>
+      <p class="ex-eng">a person like me <b>can be called</b> a leader</p>
+      <p class="ex-eng" style="margin-top:6px">you <b>will be elected</b> if you run</p>
+      <div class="label" style="margin-top:10px">부정형</div>
+      <p style="font-size:14px;color:var(--ink-soft)">조동사 + <b>not</b> + be + p.p. → <span class="eng">Cell phones <b>should not be used</b> in classrooms.</span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="pill">자주 나오는 어법</span> 현재완료 · 관계대명사</div>
+    <div class="card-sub">본문·확인문제에 자주 등장</div>
+    <div class="label" style="font-weight:700;color:var(--accent-deep);font-size:14px;margin:6px 0 2px">현재완료 (have/has + p.p.) 4용법</div>
+    <table class="usage">
+      <tr><td>경험</td><td>No one <b>has ever told</b> me that before. (No one은 단수→has)</td></tr>
+      <tr><td>계속</td><td>I <b>have lived</b> in this city since I was young.</td></tr>
+      <tr><td>완료</td><td>I <b>have just finished</b> my homework.</td></tr>
+      <tr><td>결과</td><td>I <b>have lost</b> the key. (지금 갖고 있지 않다)</td></tr>
+    </table>
+    <div class="gbox" style="margin-top:12px">
+      <div class="label">주격 관계대명사 / 관계대명사 what</div>
+      <p style="font-size:14px;color:var(--ink-soft)">선행사가 사람이면 <b>who</b>, 사물이면 <b>which</b>, 둘 다 <b>that</b> 가능 (주격은 생략 ✗).</p>
+      <p class="ex-eng">the children <b>who</b> receive these books</p>
+      <p style="font-size:14px;color:var(--ink-soft);margin-top:8px"><b>what</b> = 선행사를 포함한 관계대명사 = '~하는 것'(= the thing which).</p>
+      <p class="ex-eng">Here's <b>what</b> I found.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 단어장 ============ -->
+<section class="tab" id="vocab">
+  <div class="section-head"><h2>Vocabulary</h2><span class="ko">단어장 (카드를 눌러 뜻 확인)</span></div>
+  <p class="hint">카드를 탭하면 뒤집혀 뜻이 나와요</p>
+  <div class="vocab-controls">
+    <button class="filter-btn active" data-filter="all">전체</button>
+    <button class="filter-btn" data-filter="d">대화문 단어</button>
+    <button class="filter-btn" data-filter="r">본문 단어</button>
+    <button class="filter-btn" id="flipAll" style="margin-left:auto;border-color:var(--ink);color:var(--ink)">전체 뒤집기</button>
+  </div>
+  <div class="vocab-grid" id="vocabGrid"></div>
+</section>
+
+<!-- ============ 확인문제 ============ -->
+<section class="tab" id="quiz">
+  <div class="section-head"><h2>Check-Up Quiz</h2><span class="ko">확인문제 (총 10문항)</span></div>
+  <p class="lead">보기를 누르면 정답·해설이 바로 나옵니다. 끝까지 풀고 점수를 확인하세요.</p>
+  <div id="quizWrap"></div>
+  <div class="scorebar">
+    <div><div class="num"><span id="score">0</span> / 10</div><div style="font-size:12px;color:#caa">맞힌 개수</div></div>
+    <button id="resetQuiz">다시 풀기</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  능률(김성곤) 중3 · Lesson 4 <span class="eng">We Are All Leaders</span><br>
+  에듀케레 바른교육연구소
+</footer>
+
+<script>
+/* ---------- TAB NAV ---------- */
+const nav=document.getElementById('nav');
+nav.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]'); if(!b)return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('show'));
+  document.getElementById(b.dataset.tab).classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- 한글 보기 토글 ---------- */
+document.querySelectorAll('.toggle-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const wrap=document.getElementById(btn.dataset.scope+'-wrap');
+    wrap.classList.toggle('show-ko');
+  });
+});
+
+/* ---------- VOCAB ---------- */
+const vocab=[
+  // 대화문 단어 (d)
+  ['realize','깨닫다','d'],['decision','결정','d'],['miss','놓치다, 빠지다','d'],['stuck in the middle','중간에 끼인','d'],
+  ['fight','싸움','d'],['misunderstanding','오해','d'],['take sides','편을 들다','d'],['work out','잘 풀리다','d'],
+  ['return','반납하다','d'],['presentation','발표','d'],['prepare for','~을 준비하다','d'],['let down','실망한','d'],
+  ['instead','대신에','d'],['help out','도와주다','d'],['be good at','~을 잘하다','d'],['have no doubt','확신하다','d'],
+  ['divide A into B','A를 B로 나누다','d'],['be responsible for','~을 담당하다','d'],['translate','번역하다','d'],['edit','편집하다','d'],
+  ['print','인쇄하다','d'],['be in charge of','~을 담당하다','d'],['receive','받다','d'],['field trip','견학','d'],
+  ['do research','조사하다','d'],['turn out','결국 ~되다','d'],
+  // 본문 단어 (r)
+  ['election','선거','r'],['come up','다가오다, 발생하다','r'],['run for','~에 입후보하다','r'],['class representative','반 대표','r'],
+  ['position','자리, 직책','r'],['quality','자질','r'],['friendly','친절한','r'],['outgoing','외향적인','r'],
+  ['get along','잘 지내다','r'],['elect','선출하다','r'],['vision','비전','r'],['goal','목표','r'],
+  ['ability','능력','r'],['motivate','동기를 부여하다','r'],['wonder','궁금해하다','r'],['decide','결심하다','r'],
+  ['ensure','반드시 ~하게 하다','r'],['valued','존중받는','r'],['positive','긍정적인','r'],['reasoning','추론','r'],
+  ['analyze','분석하다','r'],['effective','효과적인','r'],['achieve','성취하다','r'],['allow','허락하다','r'],
+  ["on one's own",'혼자서','r'],['control','통제하다','r'],['advice','조언','r'],['strict','엄격한','r'],
+  ['properly','적절히','r'],['on time','제때에','r'],['lead by example','솔선수범하다','r'],['shine','빛나다','r'],
+  ['approach','접근하다','r'],['come up with','떠올리다','r'],['deal with','처리하다','r'],['belong to','~에 속하다','r'],
+  ['call for','~을 필요로 하다','r'],['determine','결정하다','r'],['responsibility','책임','r'],['confident','자신감 있는','r']
+];
+const grid=document.getElementById('vocabGrid');
+function renderVocab(filter){
+  grid.innerHTML='';
+  vocab.filter(v=>filter==='all'||v[2]===filter).forEach(v=>{
+    const c=document.createElement('div');c.className='flip';
+    c.innerHTML=`<div class="flip-in">
+      <div class="flip-face flip-front">${v[0]}</div>
+      <div class="flip-face flip-back">${v[1]}<small>${v[2]==='d'?'대화문':'본문'}</small></div>
+    </div>`;
+    c.addEventListener('click',()=>c.classList.toggle('flipped'));
+    grid.appendChild(c);
+  });
+}
+renderVocab('all');
+document.querySelectorAll('.filter-btn[data-filter]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');renderVocab(b.dataset.filter);
+  });
+});
+let allFlipped=false;
+document.getElementById('flipAll').addEventListener('click',()=>{
+  allFlipped=!allFlipped;
+  document.querySelectorAll('.flip').forEach(c=>c.classList.toggle('flipped',allFlipped));
+});
+
+/* ---------- QUIZ ---------- */
+const quiz=[
+  {q:'I don\'t think a person like me ____ a leader. <br><span class="qen" style="color:var(--ink-faint)">(조동사 수동태)</span>',
+   o:['call','can call','can be called','is calling'],a:2,
+   ex:'조동사 can + 수동태(be+p.p.) → can be called(불릴 수 있다). 주어가 불려지는 대상이라 수동태.'},
+  {q:'I started to wonder ____ these are the only qualities that make a good leader. <br><span class="qen" style="color:var(--ink-faint)">(명사절 접속사)</span>',
+   o:['that','if','what','because'],a:1,
+   ex:'wonder의 목적어로 "~인지 아닌지"를 나타내는 명사절 접속사 if(= whether).'},
+  {q:'"I have no doubt that ~"의 뜻으로 알맞은 것은?',
+   o:['~인지 궁금하다','나는 ~라고 확신한다','~하면 안 된다','무슨 일이니?'],a:1,
+   ex:'I have no doubt that ~ = 나는 ~라고 확신한다(= I\'m sure/certain that ~).'},
+  {q:'상대방의 고민·불만족의 원인을 물을 때 쓰는 표현은?',
+   o:['I have no doubt.','What\'s the matter?','Make sure you check.','I\'d love to.'],a:1,
+   ex:'What\'s the matter? = 무슨 일이야?(= What\'s wrong? / What happened?)'},
+  {q:'단어와 뜻의 연결이 <b>틀린</b> 것은?',
+   o:['outgoing — 외향적인','elect — 선출하다','motivate — 동기를 부여하다','belong to — 통제하다'],a:3,
+   ex:'belong to는 "~에 속하다"입니다. ("통제하다"는 control)'},
+  {q:'No one ____ told me that before. <br><span class="qen" style="color:var(--ink-faint)">(현재완료·경험)</span>',
+   o:['have','has ever','had','is'],a:1,
+   ex:'No one은 단수 취급(has). ever/never와 함께 "경험"을 나타냄.'},
+  {q:'I have no doubt that the children ____ receive these books will enjoy them. <br><span class="qen" style="color:var(--ink-faint)">(주격 관계대명사)</span>',
+   o:['who','whom','which','what'],a:0,
+   ex:'선행사 the children(사람) + 주격 → who(= that). 생략 불가.'},
+  {q:'본문에서 한 집단의 최적의 지도력 유형을 결정하는 것은?',
+   o:['리더의 성격','각 집단의 독특한 상황','팀원의 수','리더의 경험'],a:1,
+   ex:'Each group\'s unique situation determines the best leadership style.'},
+  {q:'밑줄 친 if의 쓰임이 <b>나머지와 다른</b> 것은?',
+   o:['I wonder if it will rain.','I don\'t know if she is home.','If it rains tomorrow, we\'ll stay home.','Ask him if he can come.'],a:2,
+   ex:'③은 조건 부사절 "~라면", 나머지는 모두 명사절 "~인지 아닌지".'},
+  {q:'I have no doubt that you ____ if you run. <br><span class="qen" style="color:var(--ink-faint)">(당선될 것이다)</span>',
+   o:['will elect','will be elected','are electing','elect'],a:1,
+   ex:'조동사 will + 수동태(be+p.p.) → will be elected. you가 당선되는 대상이라 수동태.'}
+];
+const qWrap=document.getElementById('quizWrap');
+let answered={},score=0;
+function renderQuiz(){
+  qWrap.innerHTML='';answered={};score=0;document.getElementById('score').textContent=0;
+  quiz.forEach((item,i)=>{
+    const d=document.createElement('div');d.className='card q';
+    let opts=item.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}"><span class="mk"></span><span class="opt-en">${o}</span></button>`).join('');
+    d.innerHTML=`<div class="qtext"><span class="qnum">Q${i+1}.</span>${item.q}</div>
+      <div class="opts">${opts}</div>
+      <div class="explain" id="ex${i}">💡 ${item.ex}</div>`;
+    qWrap.appendChild(d);
+  });
+}
+qWrap.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;
+  const qi=+b.dataset.q, oi=+b.dataset.o;
+  if(answered[qi]!==undefined)return;
+  answered[qi]=oi;
+  const correct=quiz[qi].a;
+  const opts=qWrap.querySelectorAll(`.opt[data-q="${qi}"]`);
+  opts.forEach(o=>{
+    o.classList.add('disabled');
+    const j=+o.dataset.o;
+    if(j===correct){o.classList.add('correct');o.querySelector('.mk').textContent='✓';}
+    if(j===oi&&oi!==correct){o.classList.add('wrong');o.querySelector('.mk').textContent='✕';}
+  });
+  if(oi===correct)score++;
+  document.getElementById('score').textContent=score;
+  document.getElementById('ex'+qi).classList.add('show');
+});
+document.getElementById('resetQuiz').addEventListener('click',()=>{renderQuiz();window.scrollTo({top:document.getElementById('quiz').offsetTop-60,behavior:'smooth'});});
+renderQuiz();
+</script>
+</body>
+</html>
